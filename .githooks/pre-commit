@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Kingfisher Pre-Commit-Hook: blockt neue Secrets, bevor sie ins Repo kommen.
+# Aktivierung: `git config core.hooksPath .githooks` (in devbox automatisch gesetzt).
+set -euo pipefail
+
+if command -v kingfisher >/dev/null 2>&1; then
+  SCAN=(kingfisher scan . --staged)
+elif command -v devbox >/dev/null 2>&1; then
+  SCAN=(devbox run -- kingfisher scan . --staged)
+else
+  echo "kingfisher: nicht gefunden – devbox shell öffnen oder kingfisher-bin installieren" >&2
+  exit 1
+fi
+
+set +e
+"${SCAN[@]}" --no-validate --redact --no-update-check --format toon
+status=$?
+set -e
+
+if [ "$status" -ne 0 ]; then
+  echo "" >&2
+  echo "Kingfisher hat potenzielle Secrets in gestagten Änderungen gefunden (Exit $status)." >&2
+  echo "Commit blockiert: zuerst Secret rotieren, dann die Datei bereinigen." >&2
+  echo "Details: devbox run -- kingfisher scan . --staged --no-validate --redact --format json --output findings.json" >&2
+  exit "$status"
+fi

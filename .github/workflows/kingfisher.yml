@@ -2,8 +2,7 @@ name: Kingfisher Secret Scan
 
 on:
   pull_request:
-  push:
-    branches: [trunk]
+  push: # jeder Push auf jeden Branch – kein Secret darf irgendwo landen
   schedule:
     # Wöchentlicher Vollhistorie-Audit: Mo 06:00 UTC
     - cron: "0 6 * * 1"
@@ -43,7 +42,7 @@ jobs:
             --no-validate --redact --no-update-check \
             --format sarif --output findings.sarif
 
-      # Push auf trunk: Commit-Range gegen den vorherigen HEAD
+      # Push auf jeden Branch: Commit-Range gegen den vorherigen HEAD
       - name: Scan pushed commits
         if: github.event_name == 'push'
         run: |

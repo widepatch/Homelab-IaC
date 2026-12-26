@@ -16,6 +16,7 @@ https://search.nixos.org/packages
       "export UV_TOOL_DIR=\"$DEVBOX_PROJECT_ROOT/.devbox/uv-tools\"",
       "export UV_TOOL_BIN_DIR=\"$UV_TOOL_DIR/bin\"",
       "export PATH=\"$UV_TOOL_BIN_DIR:$PATH\"",
+      "git config core.hooksPath \"$DEVBOX_PROJECT_ROOT/.githooks\"",
       "if [ ! -x \"$UV_TOOL_BIN_DIR/kingfisher\" ]; then uv tool install kingfisher-bin==2.25.0; fi",
       "echo 'devbox shell – installer-tools, opentofu, ansible, kingfisher (2.25.0)'"
     ]
