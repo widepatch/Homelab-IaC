@@ -23,7 +23,7 @@ jobs:
         with:
           fetch-depth: 0 # Pflicht: --since-commit braucht volle Historie
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.12.22"
           enable-cache: true
@@ -68,7 +68,7 @@ jobs:
           retention-days: 7
 
       # Nur auf GitHub (Gitea Actions kennt codeql-action nicht)
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         if: always() && github.server_url == 'https://github.com' && hashFiles('findings.sarif') != ''
         with:
           sarif_file: findings.sarif
@@ -85,7 +85,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.12.22"
           enable-cache: true
