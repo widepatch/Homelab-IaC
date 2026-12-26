@@ -21,6 +21,23 @@ Infrastructure-as-Code für den Homelab-Metal-Host: ein Custom-Installer
    – zieht das WAN per DHCP, NAT fürs MGMT-VLAN (`--tags nat`), installiert
    PVE 9 (`--tags pve`), WebUI danach: `https://10.0.10.1:8006`
 
+## Secret-Scanning (Kingfisher)
+
+Kingfisher (`kingfisher-bin==2.25.0`, via `uv` in der devbox gepinnt) durchsucht
+Working Tree und vollständige Git-Historie nach Secrets:
+
+```bash
+devbox run -- kingfisher scan . --no-validate --redact --no-update-check --format toon
+devbox run -- kingfisher scan . --no-validate --redact --no-update-check \
+  --format json --output findings.json
+devbox run -- kingfisher view findings.json   # Viewer: 127.0.0.1:7890
+```
+
+CI/CD: `.github/workflows/kingfisher.yml` (GitHub/Gitea Actions) prüft bei PR
+und Push nur die neuen Commits (`--no-validate --redact`; Exit 200/205 blockiert)
+und führt wöchentlich einen Vollhistorie-Audit aus. Reports und Baseline sind
+per `.gitignore` vom Repo ausgeschlossen.
+
 ## Zukunftspläne
 
 - **Terraform / OpenTofu** – Proxmox-Ressourcen (VMs, Storages) deklarativ

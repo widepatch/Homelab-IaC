@@ -1,0 +1,110 @@
+name: Kingfisher Secret Scan
+
+on:
+  pull_request:
+  push:
+    branches: [trunk]
+  schedule:
+    # Wöchentlicher Vollhistorie-Audit: Mo 06:00 UTC
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write # nur für SARIF-Upload in GitHub Code Scanning
+
+jobs:
+  gate:
+    name: PR / Push Gate (neue Commits)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Pflicht: --since-commit braucht volle Historie
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.12.22"
+          enable-cache: true
+
+      - name: Kingfisher installieren (gepinnt)
+        run: |
+          uv tool install kingfisher-bin==2.25.0
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # PR: alle Commits seit Basis (inkl. später wieder entfernter Secrets)
+      - name: Scan PR commits
+        if: github.event_name == 'pull_request'
+        run: |
+          kingfisher scan . \
+            --since-commit "${{ github.event.pull_request.base.sha }}" \
+            --branch HEAD \
+            --no-validate --redact --no-update-check \
+            --format sarif --output findings.sarif
+
+      # Push auf trunk: Commit-Range gegen den vorherigen HEAD
+      - name: Scan pushed commits
+        if: github.event_name == 'push'
+        run: |
+          BEFORE="${{ github.event.before }}"
+          ZERO="0000000000000000000000000000000000000000"
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != "$ZERO" ]; then
+            SCOPE="--since-commit $BEFORE --branch HEAD"
+          else
+            SCOPE="--since-hours 2"
+          fi
+          kingfisher scan . $SCOPE \
+            --no-validate --redact --no-update-check \
+            --format sarif --output findings.sarif
+
+      # Reports sind sensibel: kurze Retention, auch bei Exit 200/205 hochladen
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kingfisher-sarif
+          path: findings.sarif
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # Nur auf GitHub (Gitea Actions kennt codeql-action nicht)
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always() && github.server_url == 'https://github.com' && hashFiles('findings.sarif') != ''
+        with:
+          sarif_file: findings.sarif
+
+      # Kingfisher-Exit 200 (Funde) / 205 (validierte Secrets) failt den Job
+      # und blockiert damit den PR/Merge.
+
+  audit:
+    name: Vollhistorie (wöchentlich / manuell)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.12.22"
+          enable-cache: true
+
+      - name: Kingfisher installieren (gepinnt)
+        run: |
+          uv tool install kingfisher-bin==2.25.0
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Scan komplette Git-Historie
+        run: |
+          kingfisher scan . \
+            --no-validate --redact --no-update-check \
+            --format json --output findings.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kingfisher-audit
+          path: findings.json
+          if-no-files-found: ignore
+          retention-days: 7

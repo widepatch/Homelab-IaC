@@ -8,11 +8,16 @@ https://search.nixos.org/packages
     "proxmox-auto-install-assistant@9.1.6",
     "libisoburn@1.5.6",
     "opentofu@1.12.5",
-    "ansible@2.21.1"
+    "ansible@2.21.1",
+    "uv@0.12.22"
   ],
   "shell": {
     "init_hook": [
-      "echo 'devbox shell – installer-tools, opentofu, ansible'"
+      "export UV_TOOL_DIR=\"$DEVBOX_PROJECT_ROOT/.devbox/uv-tools\"",
+      "export UV_TOOL_BIN_DIR=\"$UV_TOOL_DIR/bin\"",
+      "export PATH=\"$UV_TOOL_BIN_DIR:$PATH\"",
+      "if [ ! -x \"$UV_TOOL_BIN_DIR/kingfisher\" ]; then uv tool install kingfisher-bin==2.25.0; fi",
+      "echo 'devbox shell – installer-tools, opentofu, ansible, kingfisher (2.25.0)'"
     ]
   }
 }

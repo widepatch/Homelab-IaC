@@ -23,3 +23,8 @@ metal/00_install/setup/.env
 # Privater SSH-Deploy-Key fürs Setup-Repo – wird von autoscript.sh geladen,
 # gehört NICHT ins Repo und darf dieses nie verlassen.
 metal/00_install/deploy_key
+
+# Kingfisher – Reports & Baseline sind sensibel, nicht committen
+findings.sarif
+findings.json
+kingfisher-baseline.yml
