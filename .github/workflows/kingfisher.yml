@@ -19,14 +19,13 @@ jobs:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0 # Pflicht: --since-commit braucht volle Historie
 
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.12.22"
-          enable-cache: true
 
       - name: Kingfisher installieren (gepinnt)
         run: |
@@ -59,7 +58,7 @@ jobs:
             --format sarif --output findings.sarif
 
       # Reports sind sensibel: kurze Retention, auch bei Exit 200/205 hochladen
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: kingfisher-sarif
@@ -81,14 +80,13 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.12.22"
-          enable-cache: true
 
       - name: Kingfisher installieren (gepinnt)
         run: |
@@ -101,7 +99,7 @@ jobs:
             --no-validate --redact --no-update-check \
             --format json --output findings.json
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: kingfisher-audit
