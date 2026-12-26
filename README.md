@@ -33,10 +33,15 @@ devbox run -- kingfisher scan . --no-validate --redact --no-update-check \
 devbox run -- kingfisher view findings.json   # Viewer: 127.0.0.1:7890
 ```
 
-CI/CD: `.github/workflows/kingfisher.yml` (GitHub/Gitea Actions) prüft bei PR
-und Push nur die neuen Commits (`--no-validate --redact`; Exit 200/205 blockiert)
-und führt wöchentlich einen Vollhistorie-Audit aus. Reports und Baseline sind
-per `.gitignore` vom Repo ausgeschlossen.
+Prävention lokal: `.githooks/pre-commit` prüft `kingfisher scan . --staged` vor
+jedem Commit (wird beim Öffnen der devbox automatisch per `core.hooksPath`
+aktiviert; sonst manuell `git config core.hooksPath .githooks`).
+
+CI/CD: `.github/workflows/kingfisher.yml` (GitHub/Gitea Actions) prüft bei **jedem
+Push auf jeden Branch** und bei PRs nur die neuen Commits (`--no-validate
+--redact`; Exit 200/205 blockiert) und führt wöchentlich einen Vollhistorie-Audit
+aus. `trunk` ist per Branch Protection (PR-Pflicht + Status-Check, auch für Admins)
+geschützt. Reports und Baseline sind per `.gitignore` vom Repo ausgeschlossen.
 
 ## Zukunftspläne
 
