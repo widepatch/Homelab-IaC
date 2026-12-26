@@ -16,7 +16,7 @@ permissions:
 jobs:
   gate:
     name: PR / Push Gate (neue Commits)
-    if: github.event_name != 'schedule'
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
