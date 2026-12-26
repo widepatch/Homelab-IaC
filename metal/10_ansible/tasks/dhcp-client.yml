@@ -1,0 +1,29 @@
+---
+# tasks/dhcp-client.yml – WAN-Seite (vmbr0_WAN) per DHCP hochziehen.
+#
+# Hintergrund: ifupdown2 hat vmbr0_WAN (inet dhcp) beim Boot zwar als Bridge
+# angelegt, aber keinen IPv4-Lease geholt (kein Default-Route/DNS). Der
+# DHCP-Client (isc-dhcp-client) ist bereits installiert – bewusst KEINE
+# apt-Task hier: vor dem WAN gibt es kein Internet und auf dem Ziel fehlt
+# python3-apt, jede apt-Task würde also schon am Bootstrap scheitern (Henne-Ei).
+# Der Play läuft über MGMT (10.0.10.1), daher funktioniert SSH auch ohne WAN.
+
+- name: DHCP-Client | WAN-Interface (vmbr0_WAN) per DHCP hochziehen
+  ansible.builtin.shell:
+    cmd: |
+      ifdown vmbr0_WAN 2>/dev/null || true
+      ifup vmbr0_WAN
+    executable: /bin/bash
+  register: dhcp_ifup
+  changed_when: "'already configured' not in (dhcp_ifup.stderr | default(''))"
+  tags: [dhcp, install-dhcp-client]
+
+- name: DHCP-Client | Auf IPv4-Adresse warten
+  ansible.builtin.command:
+    cmd: ip -4 -o addr show dev vmbr0_WAN
+  register: dhcp_addr
+  until: dhcp_addr.stdout | length > 0
+  retries: 5
+  delay: 2
+  changed_when: false
+  tags: [dhcp, install-dhcp-client]

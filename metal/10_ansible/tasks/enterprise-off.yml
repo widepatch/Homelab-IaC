@@ -1,0 +1,21 @@
+---
+# tasks/enterprise-off.yml – PVE-Enterprise-Repo deaktivieren.
+# proxmox-ve legt das Repo automatisch an; ohne Subscription antwortet es mit
+# 401 und lässt jedes `apt update` scheitern. Wird zweimal eingebunden:
+# vor dem ersten apt update UND nach der Installation (das Paket schreibt die
+# Datei ggf. neu).
+
+- name: PVE | Enterprise-Repo deaktivieren (keine Subscription)
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/pve-enterprise.sources
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Verwaltet von Ansible (00_Metal/10_ansible) – deaktiviert: keine Subscription
+      Types: deb
+      URIs: https://enterprise.proxmox.com/debian/pve
+      Suites: trixie
+      Components: pve-enterprise
+      Enabled: no
+      Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg

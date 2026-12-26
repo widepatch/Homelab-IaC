@@ -1,0 +1,13 @@
+---
+# inventory.yml – Ziel-Host: der Proxmox-Host aus 00_Metal/installer.
+# Login als 'user' per SSH-Key ~/.ssh/id_ed25519 (root-Login ist per
+# Custom-Installer gesperrt, PermitRootLogin no). Root-Rechte über sudo –
+# daher mit Passwort: ansible-playbook playbook.yml -K
+all:
+  hosts:
+    pve:
+      ansible_host: 10.0.10.1
+      ansible_user: user
+      ansible_ssh_private_key_file: ~/.ssh/id_ed25519
+      ansible_become: true
+      ansible_become_method: sudo

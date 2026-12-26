@@ -1,0 +1,25 @@
+*.iso
+.devbox/
+*.qcow2
+*.img
+*.pid
+
+# FAI – disk_config mit echter LUKS-Passphrase bleibt lokal
+# (getrackte Vorlage: metal/00_installer/fai/disk_config/PVE_LUKS_BTRFS.example)
+metal/00_installer/fai/disk_config/PVE_LUKS_BTRFS
+
+# OpenTofu – State & echte Werte bleiben lokal (gilt für alle Tofu-Projekte)
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+terraform.tfvars
+*.tfplan
+
+# setup.sh – echte Secrets bleiben lokal (Vorlage: metal/00_install/setup/.env.example)
+metal/00_install/setup/.env
+
+# Privater SSH-Deploy-Key fürs Setup-Repo – wird von autoscript.sh geladen,
+# gehört NICHT ins Repo und darf dieses nie verlassen.
+metal/00_install/deploy_key

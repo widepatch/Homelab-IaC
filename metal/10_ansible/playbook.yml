@@ -1,0 +1,33 @@
+---
+# ============================================================================
+# playbook.yml – KISS: Proxmox VE auf den bereits installierten,
+# vorkonfigurierten Debian-13-Host aufsetzen.
+#
+# Netzwerk, DHCP/DNS und SSH-Härtung erledigt der Custom-Installer
+# (00_Metal/00_install). Firewall/NAT (MGMT-VLAN -> WAN) verwaltet Ansible.
+#
+# Zielhost/Login: inventory.yml
+#
+#   ansible-playbook playbook.yml
+#   ansible-playbook playbook.yml --tags pve
+#   ansible-playbook playbook.yml --tags nat
+# ============================================================================
+
+- name: Proxmox VE installieren
+  hosts: pve
+  gather_facts: false
+
+  tasks:
+    # Zuerst das WAN hochziehen – ohne Internet kann weder der PVE-Keyring
+    # noch iptables-persistent geladen werden.
+    - name: DHCP | WAN-Lease sicherstellen
+      ansible.builtin.import_tasks: tasks/dhcp-client.yml
+      tags: [dhcp]
+
+    - name: NAT | MGMT-VLAN ins WAN masqueraden
+      ansible.builtin.import_tasks: tasks/nat.yml
+      tags: [nat]
+
+    - name: PVE | Installation
+      ansible.builtin.import_tasks: tasks/proxmox.yml
+      tags: [pve]

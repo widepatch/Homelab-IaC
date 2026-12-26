@@ -1,0 +1,3 @@
+[submodule "metal/00_install/setup"]
+	path = metal/00_install/setup
+	url = https://github.com/widepatch/homelab-install-setup.git

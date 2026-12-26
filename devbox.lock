@@ -1,0 +1,255 @@
+{
+  "lockfile_version": "1",
+  "packages": {
+    "ansible@2.21.1": {
+      "last_modified": "2026-08-03T00:04:07Z",
+      "resolved": "github:NixOS/nixpkgs/243895692ae2a2fbd08a05141462c0cc0d3ca10f#ansible",
+      "source": "devbox-search",
+      "version": "2.21.1",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/i3z487hsdzhf5cz9qqsvs2a06rx5801c-python3.14-ansible-core-2.21.1",
+              "default": true
+            },
+            {
+              "name": "dist",
+              "path": "/nix/store/acxch3csy0p2hvvc5z41gyjb7hf1995b-python3.14-ansible-core-2.21.1-dist"
+            }
+          ],
+          "store_path": "/nix/store/i3z487hsdzhf5cz9qqsvs2a06rx5801c-python3.14-ansible-core-2.21.1"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/ydvnq17h1ppxxqc76wqd3qn6ynrzlj16-python3.14-ansible-core-2.21.1",
+              "default": true
+            },
+            {
+              "name": "dist",
+              "path": "/nix/store/rgb8s39fqlyd9b3vj3ghxad7nhdv7avm-python3.14-ansible-core-2.21.1-dist"
+            }
+          ],
+          "store_path": "/nix/store/ydvnq17h1ppxxqc76wqd3qn6ynrzlj16-python3.14-ansible-core-2.21.1"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/291ym9bdzf65w9bij0n7hgih9np4lzd4-python3.13-ansible-core-2.21.1",
+              "default": true
+            },
+            {
+              "name": "dist",
+              "path": "/nix/store/zpsfwv55vvv228rm95yvvw3i1q5j26jy-python3.13-ansible-core-2.21.1-dist"
+            }
+          ],
+          "store_path": "/nix/store/291ym9bdzf65w9bij0n7hgih9np4lzd4-python3.13-ansible-core-2.21.1"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/z23sjj8qxvc4xcr35crdasyiw1z67ycf-python3.14-ansible-core-2.21.1",
+              "default": true
+            },
+            {
+              "name": "dist",
+              "path": "/nix/store/2sh1kn8zhfk614w1411w0q2pf10ir90s-python3.14-ansible-core-2.21.1-dist"
+            }
+          ],
+          "store_path": "/nix/store/z23sjj8qxvc4xcr35crdasyiw1z67ycf-python3.14-ansible-core-2.21.1"
+        }
+      }
+    },
+    "github:NixOS/nixpkgs/nixpkgs-unstable": {
+      "last_modified": "2026-08-07T10:21:50Z",
+      "resolved": "github:NixOS/nixpkgs/afb4584a80bbf779ce0f691509ff902d188c2b3d?lastModified=1786098110&narHash=sha256-shi1tjDhCGGd0kIgVPNY03V8NBWSTzhMSFDb7IqSoec%3D"
+    },
+    "libisoburn@1.5.6": {
+      "last_modified": "2026-05-21T08:15:18Z",
+      "resolved": "github:NixOS/nixpkgs/4a29d733e8a7d5b824c3d8c958a946a9867b3eb2#libisoburn",
+      "source": "devbox-search",
+      "version": "1.5.6",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/w5y9mv2a40qnzyfgpc905s9dzg7bv543-libisoburn-1.5.6",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/alhdqdi83l0w7brykp6prlyznlkazs2p-libisoburn-1.5.6-man",
+              "default": true
+            },
+            {
+              "name": "info",
+              "path": "/nix/store/97yis2phda8p4cwkair34y8f78jdzsnf-libisoburn-1.5.6-info"
+            },
+            {
+              "name": "lib",
+              "path": "/nix/store/j8sr6rxinc3ggprp92s6wsav5d6iccrx-libisoburn-1.5.6-lib"
+            },
+            {
+              "name": "dev",
+              "path": "/nix/store/g4yljb94j1p38pp49kjjn1hxrs4k1vdy-libisoburn-1.5.6-dev"
+            }
+          ],
+          "store_path": "/nix/store/w5y9mv2a40qnzyfgpc905s9dzg7bv543-libisoburn-1.5.6"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/ciikjbpv6r8ypgyrfzbrmx286zha93fb-libisoburn-1.5.6",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/icxpngxx5ryfss7mrs2ixy5hllh97x1i-libisoburn-1.5.6-man",
+              "default": true
+            },
+            {
+              "name": "dev",
+              "path": "/nix/store/3wwp20vx0r0rim4l3qbxwqvzcf27q8c9-libisoburn-1.5.6-dev"
+            },
+            {
+              "name": "info",
+              "path": "/nix/store/0azbz4izi15js6clxqqiz9nrf2rxw7bb-libisoburn-1.5.6-info"
+            },
+            {
+              "name": "lib",
+              "path": "/nix/store/b0v6x8a19mzmbh3gmzhxgkml0jd2fys4-libisoburn-1.5.6-lib"
+            }
+          ],
+          "store_path": "/nix/store/ciikjbpv6r8ypgyrfzbrmx286zha93fb-libisoburn-1.5.6"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/9v27c1c7q65v28m44hvc29m9xjc5w0f6-libisoburn-1.5.6",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/gbx82n745iiy9lddysxpl3nwmn4yqy02-libisoburn-1.5.6-man",
+              "default": true
+            },
+            {
+              "name": "dev",
+              "path": "/nix/store/l78ihnclg284hj7frs0cdg6ql9dmay7q-libisoburn-1.5.6-dev"
+            },
+            {
+              "name": "info",
+              "path": "/nix/store/vfvxn7xda8l6rchcy7xyd352adag49yh-libisoburn-1.5.6-info"
+            },
+            {
+              "name": "lib",
+              "path": "/nix/store/y06h7si12aiqy2zpm8pixbr7gzgc5v2w-libisoburn-1.5.6-lib"
+            }
+          ],
+          "store_path": "/nix/store/9v27c1c7q65v28m44hvc29m9xjc5w0f6-libisoburn-1.5.6"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/m0a41ddixqzdxil3z2lhixf1mcfyfx6g-libisoburn-1.5.6",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/3fai05sflqp2l0wndbgppdif9qw8axds-libisoburn-1.5.6-man",
+              "default": true
+            },
+            {
+              "name": "dev",
+              "path": "/nix/store/m59wsr8yjy50y56nv4mym0bv41iwk1qh-libisoburn-1.5.6-dev"
+            },
+            {
+              "name": "info",
+              "path": "/nix/store/yqj8m7wkqbvzgcri8lnmxqazn87pkvj6-libisoburn-1.5.6-info"
+            },
+            {
+              "name": "lib",
+              "path": "/nix/store/m5lmd55b7xrhhh293gfprrk8yiw1v8a3-libisoburn-1.5.6-lib"
+            }
+          ],
+          "store_path": "/nix/store/m0a41ddixqzdxil3z2lhixf1mcfyfx6g-libisoburn-1.5.6"
+        }
+      }
+    },
+    "opentofu@1.12.5": {
+      "last_modified": "2026-08-27T07:16:00Z",
+      "resolved": "github:NixOS/nixpkgs/c27cdad491a991b11ed731760aa2ef8db0cb0410#opentofu",
+      "source": "devbox-search",
+      "version": "1.12.5",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/wyjxz9lkbh6ymr92psp2shv9ayx8qm2y-opentofu-1.12.5",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/wyjxz9lkbh6ymr92psp2shv9ayx8qm2y-opentofu-1.12.5"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/rvgf26p7s59aappi8avad3f23f00ng6q-opentofu-1.12.5",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/rvgf26p7s59aappi8avad3f23f00ng6q-opentofu-1.12.5"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/3vfknp36ylb6vij6vd631myh9kc9kkmh-opentofu-1.12.5",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/3vfknp36ylb6vij6vd631myh9kc9kkmh-opentofu-1.12.5"
+        }
+      }
+    },
+    "proxmox-auto-install-assistant@9.1.6": {
+      "last_modified": "2026-05-21T08:15:18Z",
+      "resolved": "github:NixOS/nixpkgs/4a29d733e8a7d5b824c3d8c958a946a9867b3eb2#proxmox-auto-install-assistant",
+      "source": "devbox-search",
+      "version": "9.1.6",
+      "systems": {
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/k3gbzq766116bfwf3vfgiczp9618bzhd-proxmox-auto-install-assistant-9.1.6",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/k3gbzq766116bfwf3vfgiczp9618bzhd-proxmox-auto-install-assistant-9.1.6"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/wqwvvhl0ppmvsw76x9ds1mb5960chvjm-proxmox-auto-install-assistant-9.1.6",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/wqwvvhl0ppmvsw76x9ds1mb5960chvjm-proxmox-auto-install-assistant-9.1.6"
+        }
+      }
+    }
+  }
+}

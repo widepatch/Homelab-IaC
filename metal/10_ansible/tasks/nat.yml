@@ -1,0 +1,95 @@
+---
+# tasks/nat.yml – NAT (MASQUERADE) fürs MGMT-VLAN (10.0.10.0/24) Richtung WAN
+# (vmbr0_WAN) + IPv4-Forwarding.
+#
+# Umsetzung: statischer Regelsatz in /etc/iptables/rules.v4, beim Boot geladen
+# vom Debian-Standard netfilter-persistent (Paket iptables-persistent).
+# iptables läuft im nft-Backend (iptables-nft).
+#
+#   ansible-playbook playbook.yml --tags nat
+
+# Beim Paket-Install sonst interaktive debconf-Frage "aktuelle Regeln speichern?"
+- name: NAT | debconf – automatisches Speichern beim Paket-Install unterbinden
+  ansible.builtin.debconf:
+    name: iptables-persistent
+    question: "{{ item }}"
+    value: "false"
+    vtype: boolean
+  loop:
+    - iptables-persistent/autosave_v4
+    - iptables-persistent/autosave_v6
+  tags: [nat]
+
+- name: NAT | iptables-persistent installieren (lädt Regeln beim Boot)
+  ansible.builtin.apt:
+    name: iptables-persistent
+    state: present
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+  tags: [nat]
+
+- name: NAT | IPv4-Forwarding aktivieren (persistent)
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: "1"
+    sysctl_file: /etc/sysctl.d/99-homelab-nat.conf
+    reload: true
+    state: present
+  tags: [nat]
+
+# ip_forward wird vor der Bridge-Erzeugung angewandt -> vmbr0_WAN erbt sonst 0
+# von conf/default und VMs verlieren nach jedem Boot das Internet (FORWARD).
+- name: NAT | Forwarding auch fuer neue Interfaces (conf/default)
+  ansible.posix.sysctl:
+    name: net.ipv4.conf.default.forwarding
+    value: "1"
+    sysctl_file: /etc/sysctl.d/99-homelab-nat.conf
+    reload: true
+    state: present
+  tags: [nat]
+
+- name: NAT | Forwarding explizit auf vmbr0_WAN (WAN-Seite)
+  ansible.posix.sysctl:
+    name: net.ipv4.conf.vmbr0_WAN.forwarding
+    value: "1"
+    sysctl_file: /etc/sysctl.d/99-homelab-nat.conf
+    reload: true
+    state: present
+  tags: [nat]
+
+- name: NAT | Regelsatz deployen (/etc/iptables/rules.v4)
+  ansible.builtin.copy:
+    dest: /etc/iptables/rules.v4
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Verwaltet von Ansible (00_Metal/10_ansible/tasks/nat.yml) – iptables-nft
+      # Policies bewusst ACCEPT (permissives Basisskelett) – härtere Regeln
+      # hier ergänzen. netfilter-persistent lädt die Datei beim Boot.
+      *filter
+      :INPUT ACCEPT [0:0]
+      :FORWARD ACCEPT [0:0]
+      :OUTPUT ACCEPT [0:0]
+      -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+      -A INPUT -i lo -j ACCEPT
+      -A INPUT -p icmp -j ACCEPT
+      COMMIT
+
+      # NAT fürs MGMT-VLAN (10.0.10.0/24) Richtung WAN (vmbr0_WAN)
+      *nat
+      :PREROUTING ACCEPT [0:0]
+      :INPUT ACCEPT [0:0]
+      :OUTPUT ACCEPT [0:0]
+      :POSTROUTING ACCEPT [0:0]
+      -A POSTROUTING -s 10.0.10.0/24 -o vmbr0_WAN -j MASQUERADE
+      COMMIT
+  register: nat_rules
+  tags: [nat]
+
+- name: NAT | Regeln sofort anwenden
+  ansible.builtin.command:
+    cmd: netfilter-persistent reload
+  when: nat_rules is changed
+  changed_when: true
+  tags: [nat]
