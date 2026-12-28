@@ -1,0 +1,57 @@
+# Cilium (CNI) – adoptiert den Helm-Release "cilium" in kube-system, der beim
+# Bootstrap (vor Flux, Nodes waren bis dahin NotReady) per helm CLI installiert
+# wurde. Name/Namespace/Chart/Values identisch -> Flux übernimmt ohne Drift;
+# ab jetzt ist der Release komplett GitOps-managed (Änderungen nur noch hier).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cilium
+  namespace: kube-system
+spec:
+  interval: 10m
+  chart:
+    spec:
+      # Chart-Version fix gepinnt (Bewusst-Update wie bei den Tofu-Pins;
+      # passt zur Cilium-Minor-Line 1.20)
+      chart: cilium
+      version: 1.20.6
+      sourceRef:
+        kind: HelmRepository
+        name: cilium
+        namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+    cleanupOnFail: true
+  # Manuelles `kubectl edit`/`helm set` wird zurückgerollt:
+  driftDetection:
+    mode: enabled
+  values:
+    # --- Talos-Anpassung (siehe README.md) ---------------------------------
+    # Talos verweigert CAP_SYS_MODULE fuer ALLE Prozesse inkl. privileged Pods
+    # (docs.siderolabs.com -> "Process Capabilities"). Default-Caps des Charts
+    # enthalten SYS_MODULE in ciliumAgent + cleanCiliumState -> runc stirbt mit
+    # "unable to apply caps: operation not permitted". Beide Listen ohne
+    # SYS_MODULE (von Cilium fuer Talos offiziell dokumentiert).
+    securityContext:
+      capabilities:
+        ciliumAgent:
+          - CHOWN
+          - KILL
+          - NET_ADMIN
+          - NET_RAW
+          - IPC_LOCK
+          - SYS_ADMIN
+          - SYS_RESOURCE
+          - DAC_OVERRIDE
+          - FOWNER
+          - SETGID
+          - SETUID
+          - SYSLOG
+        cleanCiliumState:
+          - NET_ADMIN
+          - SYS_ADMIN
+          - SYS_RESOURCE

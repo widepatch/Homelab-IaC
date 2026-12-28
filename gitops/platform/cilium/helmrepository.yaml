@@ -1,0 +1,10 @@
+# Chart-Quelle für Cilium (upstream Helm-Repo, fix gepinnte Chart-Version in
+# helmrelease.yaml). Flux zieht den Index alle 24h und cached ihn.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: cilium
+  namespace: flux-system
+spec:
+  interval: 24h
+  url: https://helm.cilium.io
