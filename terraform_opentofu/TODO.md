@@ -204,9 +204,11 @@ Schema.
       Kustomization `platform`) ebenfalls done.
 - [ ] Nächste Platform-Deploys: cert-manager, keycloak,
       observability, envoy-gateway (gitops/platform/)
-- [ ] SOPS + age einrichten (age-Keypair, Flux-Kustomization
-      `decryption.provider: sops`, age-Private-Key offline sichern,
-      `.sops.yaml` mit Creation-Rules)
+- [x] SOPS + age eingerichtet *(2026-12-28: sops 3.13.3 + age 1.3.2 in devbox,
+      age-Keypair lokal unter ~/.config/sops/age/, `.sops.yaml` Creation-Rules,
+      Cluster-Secret `sops-age` in flux-system, platform-Kustomization
+      decryption; E2E verifiziert – Klartext im Cluster, Chiffre nur im Git.
+      Runbook + Rebuild-Anleitung: gitops/platform/README.md)*
 - [ ] Danach (optional): dnsmasq-Hostnamen für `.11–.15`
       (`address=/cp-1.lab.bruell.tech/10.0.10.11` …), READMEs finalisieren
 
