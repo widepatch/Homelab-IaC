@@ -60,6 +60,9 @@ Schema.
 | Contract in Config | `v1.14` | minor genügt; Installer-Patch exakt `v1.14.9` |
 | talosctl | `1.14.2` (devbox, nixpkgs) | Client für Logs/Health/Day-2; Skew innerhalb der Minor-Line unkritisch |
 | kubectl | `1.37.1` (devbox, nixpkgs) | gleiche Minor-Line wie der Cluster (v1.37.0) – kein Skew |
+| fluxcd | `2.9.6` (devbox, nixpkgs) | Flux CLI (bootstrap, reconcile) |
+| kubernetes-helm | `4.3.0` (devbox, nixpkgs) | Bootstrap-Installs (Cilium vor Flux); Day-2 geht über GitOps |
+| cilium chart | `1.20.6` | fix gepinnt in gitops/platform/cilium/helmrelease.yaml; SYS_MODULE-Caps gestrichen (Talos!) |
 
 **Warum NICHT Talos v1.15.0** (→ K8s 1.38): Provider 0.13.0-beta.1 embeded erst
 `v1.15.0-beta.1` – kein Beta-Provider für ein 5 Tage altes .0-Release. Regel:
@@ -192,8 +195,15 @@ Schema.
 - [x] Outputs sichern (kubeconfig → `~/.kube/config`, talosconfig gitignored)
       + `talosctl health` gegen die CP-IPs *(2026-12-28: grün – inkl. Worker,
       nach eth0→ens18-Fix; Nodes NotReady bis Cilium)*
-- [ ] **Cilium als erstes deployen** (CNI = none!), GitOps-Bootstrap
-      (`gitops/`, Flux/Argo) anschließen
+- [x] **Cilium als erstes deployen** (CNI = none!) – *done 2026-12-28:
+      Bootstrap per Helm-CLI (Flux-Controller schedulen nicht auf
+      NotReady-Nodes – Henne-Ei), danach Flux-Bootstrap; die HelmRelease
+      adoptiert den Release. Talos-Falle gelöst: SYS_MODULE aus den
+      Capability-Listen (runc: "unable to apply caps"). Nodes Ready,
+      coredns läuft.* GitOps-Bootstrap (Flux auf trunk, Deploy-Key,
+      Kustomization `platform`) ebenfalls done.
+- [ ] Nächste Platform-Deploys: cert-manager, keycloak, openbao,
+      observability, envoy-gateway (gitops/platform/)
 - [ ] Danach (optional): dnsmasq-Hostnamen für `.11–.15`
       (`address=/cp-1.lab.bruell.tech/10.0.10.11` …), READMEs finalisieren
 

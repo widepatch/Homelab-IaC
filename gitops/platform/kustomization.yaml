@@ -1,0 +1,6 @@
+# Platform-Komponenten (Cluster-weite Basis-Services) – Reihenfolge = Patch-Reihenfolge:
+# cilium MUSS zuerst stehen (CNI; alles andere hängt am funktionierenden Pod-Netz).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - cilium
