@@ -44,3 +44,7 @@ age.key
 
 # Python cache (scripts/fetch-provider-docs)
 __pycache__/
+
+# MkDocs-Site (uv run mkdocs build) & uv-Venv – Build-Artefakte, nicht committen
+site/
+.venv/

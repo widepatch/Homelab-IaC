@@ -13,6 +13,18 @@ terraform_opentofu/ envs/<env>/ (eigene States) + modules/talos_vm
 
 Details: `git clone` + `tree`, sowie die READMEs in den Unterordnern.
 
+## Dokumentation
+
+| Was | Wo |
+|---|---|
+| Struktur & Regeln (welche Doku gehört wohin) | [docs/DOKUMENTATION.md](docs/DOKUMENTATION.md) |
+| Entscheidungen (ADRs) | [docs/adr/index.md](docs/adr/index.md) |
+| Doku-Site (Handbuch-View über allen READMEs) | `uv run zensical serve` → <http://127.0.0.1:8000> |
+
+Die Site rendert die READMEs per Symlink-Spiegel – eine Quelle, zwei
+Oberflächen (GitHub + Site). Toolchain: Zensical (Nachfolger von Material for
+MkDocs), via uv gepinnt (`pyproject.toml`/`uv.lock`).
+
 ## Ablauf (Kurzfassung)
 
 | Schritt | Aktion |

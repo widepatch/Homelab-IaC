@@ -1,0 +1,70 @@
+# Zensical-Site (Nachfolger von Material for MkDocs) für die Homelab-Doku.
+#
+# Mechanismus: docs/ spiegelt die Repo-READMEs per Symlink (gleiche relative
+# Pfade → interne Links funktionieren auch auf der Site). Details:
+# docs/DOKUMENTATION.md
+#
+# Bauen/Vorschau: uv run zensical serve | uv run zensical build --strict
+
+site_name: Homelab (IaC)
+site_description: >-
+  Infrastruktur-Dokumentation: Bare-Metal-Host (Debian 13/PVE 9),
+  Talos-Kubernetes via OpenTofu, FluxCD-GitOps.
+
+repo_url: https://github.com/widepatch/Homelab-IaC
+repo_name: widepatch/Homelab-IaC
+
+theme:
+  name: material
+  language: de
+  features:
+    - navigation.top
+    - navigation.tracking
+    - navigation.sections
+    - toc.follow
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+
+strict: true
+
+# Links auf Dateien außerhalb von docs/ (Skripte, .sops.yaml, …) sind auf der
+# Site nicht auflösbar, auf GitHub schon – bewusst ignoriert (Konzept-Deal).
+validation:
+  links:
+    not_found: ignore
+    absolute_links: warn
+    unrecognized_links: warn
+    anchors: warn
+
+nav:
+  - Start: index.md
+  - Dokumentation:
+      - Struktur & Regeln: DOKUMENTATION.md
+  - Infrastruktur (Metal):
+      - Metal Host: metal/README.md
+      - Festplatten & SMART: metal/Festplatten.md
+      - Bare-Metal-Installation (FAI-ISO): metal/00_install/README.md
+      - Host-Ist-Daten (Notizen): terraform_opentofu/2026-12-27-PERSONAL-BARE-METAL-KAI.md
+  - Kubernetes-Cluster (OpenTofu):
+      - Überblick & Setup: terraform_opentofu/README.md
+      - prod-Runbook: terraform_opentofu/envs/prod/README.md
+      - Arbeitsstand (TODO): terraform_opentofu/TODO.md
+  - GitOps (prod):
+      - Platform-Komponenten: gitops/platform/README.md
+  - Entscheidungen (ADRs):
+      - Format & Index: adr/index.md
