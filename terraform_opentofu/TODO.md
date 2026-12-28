@@ -202,8 +202,11 @@ Schema.
       Capability-Listen (runc: "unable to apply caps"). Nodes Ready,
       coredns läuft.* GitOps-Bootstrap (Flux auf trunk, Deploy-Key,
       Kustomization `platform`) ebenfalls done.
-- [ ] Nächste Platform-Deploys: cert-manager, keycloak, openbao,
+- [ ] Nächste Platform-Deploys: cert-manager, keycloak,
       observability, envoy-gateway (gitops/platform/)
+- [ ] SOPS + age einrichten (age-Keypair, Flux-Kustomization
+      `decryption.provider: sops`, age-Private-Key offline sichern,
+      `.sops.yaml` mit Creation-Rules)
 - [ ] Danach (optional): dnsmasq-Hostnamen für `.11–.15`
       (`address=/cp-1.lab.bruell.tech/10.0.10.11` …), READMEs finalisieren
 
@@ -218,3 +221,10 @@ umgestellt · `.gitignore` um `*.talosconfig*`/`*.kubeconfig*` erweitert ·
 Auth per API-Token + Env-Vars, nichts ins Repo (Kingfisher-Hook prüft Commits).
 Cluster-Secrets liegen im lokalen, gitignorierten Tofu-State → State-Backup
 gehört in die 3-2-1-Strategie (metal-README).
+
+**OpenBao aus der Planung entfernt (2026-12-28):** kein Bedarf an dynamischen
+Credentials/PKI/Audit bei einem Admin; stattdessen **SOPS + age** für
+GitOps-Secrets (Flux entschlüsselt nativ per
+`kustomization.spec.decryption.provider: sops`; age-Private-Key offline
+sichern). OpenBao wieder aufzunehmen, sobald kurzlebige Credentials oder
+mehrere Consumer dazukommen.

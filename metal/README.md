@@ -43,12 +43,12 @@ EFI-Boot-Eintrag (`efibootmgr`) schließt das.
 | 2 Medien | Lokale Platten + Object Storage |
 | 1 offsite | Cloud (verschlüsselt, <1 €/Monat bei 5–20 GB Zustandsdaten) |
 
-Gesichert werden: Keycloak-DB, OpenBao (Raft-Snapshots + **Unseal-Keys offline!**),
-PVC-Inhalte, etcd-Snapshots, Tofu-State, Host-Configs. Der Cluster selbst
-(Infrastruktur) ist GitOps und lebt im Repo → rebuildbar.
+Gesichert werden: Keycloak-DB, PVC-Inhalte, etcd-Snapshots, Tofu-State,
+Host-Configs. Der Cluster selbst (Infrastruktur) ist GitOps und lebt im Repo
+→ rebuildbar.
 
-⚠️ Backup- und Unseal-Keys niemals nur in den Systemen lagern, die gesichert
-werden (Henne-Ei). Offline-Kopie (Keeper/Bitwarden/Ausdruck).
+⚠️ Backup- und age-Private-Keys (SOPS) niemals nur in den Systemen lagern, die
+gesichert werden (Henne-Ei). Offline-Kopie (Keeper/Bitwarden/Ausdruck).
 
 ### Platten-Identifikation (fürs Aus-/Umbauen)
 
@@ -72,7 +72,7 @@ per `/dev/disk/by-id` bzw. UUID referenzieren.
 3. [ ] `/etc/pve/storage.cfg` anlegen: `local` (dir) + ZFS-Pool auf `sda`;
        `zfs_arc_max` deckeln (~5 GiB) – sonst frisst der ARC-Cache das RAM
 4. [ ] ESP-Backup auf `sdd` einrichten (Partition + Kopie + 2. Boot-Eintrag)
-5. [ ] Cloud-Bucket anlegen, restic/Velero + etcd-/OpenBao-Snapshots anbinden
+5. [ ] Cloud-Bucket anlegen, restic/Velero + etcd-Snapshots anbinden
 6. [ ] Neue 2-TB-Platte: `zpool attach` → Mirror, danach Pool wächst ggf. per
        `autoexpand` auf 1 TB Kapazität (begrenzt durch `sda`)
 

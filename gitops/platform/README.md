@@ -14,6 +14,5 @@ Apply-Reihenfolge.
 | `cilium` | **aktiv** | CNI – MUSS immer zuerst (alles andere hängt am Pod-Netz) |
 | `cert-manager` | geplant | TLS-Zertifikate |
 | `keycloak` | geplant | SSO/Identität |
-| `openbao` | geplant | Secrets-Management |
 | `envoy-gateway` | geplant | Ingress/Gateway-API |
 | `observability` | geplant | Metrics/Logs/Traces |

@@ -37,5 +37,10 @@ findings.sarif
 findings.json
 kingfisher-baseline.yml
 
+# SOPS age – Private-Keys niemals committen (liegt unter ~/.config/sops/age/)
+*.age.key
+age.key
+**/keys.txt
+
 # Python cache (scripts/fetch-provider-docs)
 __pycache__/

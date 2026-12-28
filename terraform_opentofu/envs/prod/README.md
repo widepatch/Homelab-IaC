@@ -90,7 +90,7 @@ kubectl (1.37.1) und talosctl (1.14.2) kommen aus der devbox.
 Das Cluster startet **bewusst ohne CNI** (`cluster.network.cni.name = "none"`
 in `main.tf`) – Nodes sind bis zum Cilium-Deploy `NotReady`. Cilium ist
 daher das **erste** GitOps-Deploy (`gitops/platform/cilium`), danach
-Keycloak/OpenBao/Observability. Eine spätere Flannel→Cilium-Migration wäre
+Keycloak/Observability. Eine spätere Flannel→Cilium-Migration wäre
 deutlich schmerzhafter als diese kurze NotReady-Phase.
 
 ## Day-2
