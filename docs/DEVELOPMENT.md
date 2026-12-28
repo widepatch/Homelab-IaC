@@ -55,8 +55,9 @@ Conventional Commits: `type[scope]: Kurzaussage`
 
 ## Pull Requests
 
-Template: [.github/PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md)
-(Was & Warum, Art, Checkliste).
+Template: [PULL_REQUEST_TEMPLATE.md](https://github.com/widepatch/Homelab-IaC/blob/trunk/.github/PULL_REQUEST_TEMPLATE.md)
+(Was & Warum, Art, Checkliste) – liegt bewusst außerhalb von `docs/`, der Link
+zeigt daher direkt auf GitHub und funktioniert so auf beiden Oberflächen.
 
 - Kingfisher-Status-Check ist Merge-Pflicht (Branch Protection); CI scannt
   die PR-Commits seit der Basis sowie jeden Push auf jede Branch
