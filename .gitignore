@@ -9,6 +9,7 @@
 metal/00_installer/fai/disk_config/PVE_LUKS_BTRFS
 
 # OpenTofu – State & echte Werte bleiben lokal (gilt für alle Tofu-Projekte)
+.llm-docs/
 .terraform/
 *.tfstate
 *.tfstate.*
@@ -16,6 +17,13 @@ crash.log
 crash.*.log
 terraform.tfvars
 *.tfplan
+
+# Talos-Cluster-Zugänge (gespeicherte tofu-Outputs) – niemals committen;
+# Kingfisher-Hook prüft zusätzlich jeden Commit
+*.talosconfig*
+*.kubeconfig*
+talosconfig
+kubeconfig
 
 # setup.sh – echte Secrets bleiben lokal (Vorlage: metal/00_install/setup/.env.example)
 metal/00_install/setup/.env
@@ -28,3 +36,6 @@ metal/00_install/deploy_key
 findings.sarif
 findings.json
 kingfisher-baseline.yml
+
+# Python cache (scripts/fetch-provider-docs)
+__pycache__/
