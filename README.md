@@ -34,23 +34,11 @@ MkDocs), via uv gepinnt (`pyproject.toml`/`uv.lock`).
 | 3. Install | `sudo bash setup.sh` – **löscht DISK1/DISK2/BOOTDEV**; Debian 13 mit LUKS+BTRFS, MGMT-VLAN `10.0.10.0/24`, WAN per DHCP, dnsmasq, SSH-Härtung |
 | 4. Proxmox | `cd metal/10_ansible && ansible-playbook playbook.yml -K` – WAN per DHCP, NAT, PVE 9 → WebUI `https://10.0.10.1:8006` |
 
-## Secret-Scanning (Kingfisher)
+## Entwicklung & Workflow
 
-`kingfisher-bin==2.25.0` via devbox/uv gepinnt.
-
-| Ebene | Mechanismus |
-|---|---|
-| Pre-Commit | `.githooks/pre-commit` → `kingfisher scan . --staged` (aktiviert via `core.hooksPath` in der devbox) |
-| CI/CD | `.github/workflows/kingfisher.yml` – jeder Push, PRs nur neue Commits, wöchentlicher Vollhistorie-Audit |
-| Branch Protection | `trunk`: PR-Pflicht + Status-Check, auch für Admins |
-
-```bash
-devbox run -- kingfisher scan . --no-validate --redact --no-update-check --format toon
-devbox run -- kingfisher scan . --no-validate --redact --no-update-check --format json --output findings.json
-devbox run -- kingfisher view findings.json   # Viewer: 127.0.0.1:7890
-```
-
-Reports und Baseline sind gitignored.
+Verbindlicher Git-Workflow (trunk-basiert, Branch-Naming, Conventional
+Commits, PR-Checkliste, Secrets): **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**
+– Grundentscheidung: [ADR-0001](docs/adr/0001-trunk-basierte-entwicklung.md).
 
 ## Geplante Workloads
 
