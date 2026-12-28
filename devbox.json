@@ -9,7 +9,9 @@ https://search.nixos.org/packages
     "libisoburn@1.5.6",
     "opentofu@1.12.5",
     "ansible@2.21.1",
-    "uv@0.12.22"
+    "uv@0.12.22",
+    "talosctl@1.14.2",
+    "kubectl@1.37.1"
   ],
   "shell": {
     "init_hook": [
@@ -17,8 +19,9 @@ https://search.nixos.org/packages
       "export UV_TOOL_BIN_DIR=\"$UV_TOOL_DIR/bin\"",
       "export PATH=\"$UV_TOOL_BIN_DIR:$PATH\"",
       "git config core.hooksPath \"$DEVBOX_PROJECT_ROOT/.githooks\"",
+      "if [ -f \"$HOME/.local/share/ca-certificates/ca-bundle.pem\" ]; then export SSL_CERT_FILE=\"$HOME/.local/share/ca-certificates/ca-bundle.pem\"; export CURL_CA_BUNDLE=\"$SSL_CERT_FILE\"; fi",
       "if [ ! -x \"$UV_TOOL_BIN_DIR/kingfisher\" ]; then uv tool install kingfisher-bin==2.25.0; fi",
-      "echo 'devbox shell – installer-tools, opentofu, ansible, kingfisher (2.25.0)'"
+      "echo 'devbox shell – installer-tools, opentofu, ansible, kingfisher (2.25.0), talosctl, kubectl'"
     ]
   }
 }
