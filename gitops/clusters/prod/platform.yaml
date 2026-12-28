@@ -1,5 +1,5 @@
 # Flux-Kustomization "platform": appliziert ./gitops/platform in den Cluster.
-# Erweiterung um weitere Platform-Komponenten (keycloak, openbao, observability,
+# Erweiterung um weitere Platform-Komponenten (keycloak, observability,
 # envoy-gateway, ...) = jeweils ein Unterverzeichnis + Eintrag in
 # gitops/platform/kustomization.yaml.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
