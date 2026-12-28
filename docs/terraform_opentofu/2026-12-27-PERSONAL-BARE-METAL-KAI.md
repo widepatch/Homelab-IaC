@@ -1,0 +1,1 @@
+../../terraform_opentofu/2026-12-27-PERSONAL-BARE-METAL-KAI.md
