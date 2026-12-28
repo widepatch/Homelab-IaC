@@ -1,8 +1,8 @@
 # Zensical-Site (Nachfolger von Material for MkDocs) für die Homelab-Doku.
 #
-# Mechanismus: docs/ spiegelt die Repo-READMEs per Symlink (gleiche relative
-# Pfade → interne Links funktionieren auch auf der Site). Details:
-# docs/DOKUMENTATION.md
+# Doku lebt zentral in docs/ (echte Dateien, KEINE Symlinks).
+# READMEs im Repo sind reine Stubs, die nur auf docs/ verlinken.
+# Regeln & Seiten-Mapping: docs/meta/struktur.md
 #
 # Bauen/Vorschau: uv run zensical serve | uv run zensical build --strict
 
@@ -42,30 +42,40 @@ plugins:
 
 strict: true
 
-# Links auf Dateien außerhalb von docs/ (Skripte, .sops.yaml, …) sind auf der
-# Site nicht auflösbar, auf GitHub schon – bewusst ignoriert (Konzept-Deal).
+# Alle Doku-Dateien liegen in docs/ – Links müssen auflösbar sein,
+# sonst schlägt der Build (--strict) bewusst fehl.
 validation:
   links:
-    not_found: ignore
+    not_found: warn
     absolute_links: warn
     unrecognized_links: warn
     anchors: warn
 
 nav:
   - Start: index.md
-  - Dokumentation:
-      - Struktur & Regeln: DOKUMENTATION.md
-      - Entwicklung & Git-Workflow: DEVELOPMENT.md
-  - Infrastruktur (Metal):
-      - Metal Host: metal/README.md
-      - Festplatten & SMART: metal/Festplatten.md
-      - Bare-Metal-Installation (FAI-ISO): metal/00_install/README.md
-      - Host-Ist-Daten (Notizen): terraform_opentofu/2026-12-27-PERSONAL-BARE-METAL-KAI.md
-  - Kubernetes-Cluster (OpenTofu):
-      - Überblick & Setup: terraform_opentofu/README.md
-      - prod-Runbook: terraform_opentofu/envs/prod/README.md
-      - Arbeitsstand (TODO): terraform_opentofu/TODO.md
-  - GitOps (prod):
-      - Platform-Komponenten: gitops/platform/README.md
-  - Entscheidungen (ADRs):
-      - Format & Index: adr/index.md
+  - Meta:
+      - Struktur & Regeln: meta/struktur.md
+      - Git-Workflow: meta/workflow.md
+  - Metal-Host:
+      - Überblick: metal/index.md
+      - Installation (FAI-ISO): metal/installation.md
+      - Konfiguration (Ansible): metal/ansible.md
+      - Festplatten & Storage: metal/festplatten.md
+      - Betrieb & Wartung: metal/betrieb.md
+  - Kubernetes:
+      - Überblick (OpenTofu + Talos): kubernetes/index.md
+      - Modul talos-vm: kubernetes/module-talos-vm.md
+      - Environments:
+          - prod: kubernetes/envs/prod.md
+          - dev: kubernetes/envs/dev.md
+          - demo: kubernetes/envs/demo.md
+  - GitOps:
+      - Überblick (Flux): gitops/index.md
+      - Platform-Komponenten: gitops/platform.md
+      - Apps & Overlays: gitops/apps.md
+  - Runbooks:
+      - Übersicht: runbooks/index.md
+      - PVE-Host: runbooks/pve-host.md
+      - Talos-Cluster: runbooks/talos-cluster.md
+  - Entscheidungen (ADR):
+      - Index & Format: adr/index.md
