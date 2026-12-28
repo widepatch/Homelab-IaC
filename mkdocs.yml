@@ -55,6 +55,7 @@ nav:
   - Start: index.md
   - Dokumentation:
       - Struktur & Regeln: DOKUMENTATION.md
+      - Entwicklung & Git-Workflow: DEVELOPMENT.md
   - Infrastruktur (Metal):
       - Metal Host: metal/README.md
       - Festplatten & SMART: metal/Festplatten.md
