@@ -16,7 +16,7 @@ Format-Vorlage: [0000-vorlage.md](0000-vorlage.md) · Regeln und Zuordnung:
 
 | Nr. | Entscheidung | Status |
 |---|---|---|
-| – | *(noch keine – laufende Ergänzung zusammen mit den jeweiligen PRs)* | – |
+| 0001 | [Trunk-basierte Entwicklung](0001-trunk-basierte-entwicklung.md) | accepted |
 
 ### Noch rückzudokumentieren (gereift, aber noch keine ADR)
 
