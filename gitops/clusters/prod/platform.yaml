@@ -1,4 +1,6 @@
 # Flux-Kustomization "platform": appliziert ./gitops/platform in den Cluster.
+# Secrets (*.sops.yaml) werden per SOPS+age entschlüsselt – Private-Key liegt im
+# Cluster-Secret "sops-age" (flux-system), einmalig imperativ angelegt.
 # Erweiterung um weitere Platform-Komponenten (keycloak, observability,
 # envoy-gateway, ...) = jeweils ein Unterverzeichnis + Eintrag in
 # gitops/platform/kustomization.yaml.
@@ -11,6 +13,10 @@ spec:
   interval: 10m
   path: ./gitops/platform
   prune: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
   sourceRef:
     kind: GitRepository
     name: flux-system
