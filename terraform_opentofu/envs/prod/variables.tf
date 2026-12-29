@@ -80,6 +80,12 @@ variable "node_cidr_prefix" {
   default     = 24
 }
 
+variable "mgmt_subnet" {
+  description = "MGMT-Netz der Nodes (CIDR) – pinnt etcd-Advertise-IP und kubelet-Node-IP. WICHTIG (2026-12-29): Ohne Pin wählt Talos die 'first routable address' als Node-Adresse – mit Cilium ist das die cilium_host-IP aus dem Pod-CIDR! Folge: etcd-Member-URLs + kubelet-InternalIP zeigten auf Pod-IPs -> Kaltstart-Deadlock nach Host-Reboot (etcd brauchte das Cilium-Overlay, Cilium den Apiserver, der Apiserver das etcd-Quorum). Siehe cluster.etcd.advertisedSubnets + KubeNodeConfig.nodeIP.validSubnets."
+  type        = string
+  default     = "10.0.10.0/24"
+}
+
 variable "install_disk" {
   description = "Ziel-Disk der Talos-Installation (scsi0 -> /dev/sda im Guest)"
   type        = string

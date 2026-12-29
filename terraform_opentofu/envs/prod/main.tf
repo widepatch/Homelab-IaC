@@ -153,15 +153,53 @@ locals {
     "$patch"   = "delete"
   })
 
+  ###############################################################################
+  # etcd-Advertise-Subnet pinnen (2026-12-29, "Cluster tot nach Proxmox-Reboot"):
+  # Cilium (Default-Pod-CIDR 10.0.0.0/8!) legt auf jedem Node cilium_host mit
+  # einer Pod-IP an. Talos waehlt als etcd-Advertise-Adresse default die "first
+  # routable address" des Nodes – das war die Pod-IP: Talos hat die etcd-Member-
+  # Peer-URLs per Member-Update auf 10.0.2.214/10.0.3.210/10.0.4.221 umgestellt.
+  # Warm lief das ueber das Cilium-Overlay, KALT (alle Nodes gleichzeitig nach
+  # Host-Reboot) entsteht ein Deadlock: etcd-Quorum braucht das Overlay, das
+  # Overlay (Cilium) braucht den Apiserver, der Apiserver braucht das Quorum.
+  # advertisedSubnets zwingt Talos, die Peer-URL aus dem MGMT-Netz zu waehlen
+  # (listenSubnets defaultet dann ebenfalls auf advertisedSubnets).
+  # Achtung: etcd liest diese Settings erst beim (Neu)Start – Aenderungen
+  # erfordern etcd-Restart/Node-Reboot.
+  ###############################################################################
+  etcd_subnet_patch = yamlencode({
+    cluster = {
+      etcd = {
+        advertisedSubnets = [var.mgmt_subnet]
+      }
+    }
+  })
+
+  # kubelet-Node-IP pinnen (gleiche Wurzel wie etcd_subnet_patch): Die CP-Nodes
+  # hatten die Cilium-Pod-IPs als InternalIP registriert (kubectl get nodes).
+  # KubeNodeConfig (Dokument seit v1.14; das Provider-Default-Dokument ist leer)
+  # -> validSubnets begrenzt die kubelet-Node-IP-Auswahl auf das MGMT-Netz.
+  # Auch kubelet liest nodeIP erst beim (Neu)Start – Talos startet kubelet bei
+  # Config-Aenderung automatisch neu.
+  kubelet_node_ip_patch = yamlencode({
+    apiVersion = "v1alpha1"
+    kind       = "KubeNodeConfig"
+    nodeIP = {
+      validSubnets = [var.mgmt_subnet]
+    }
+  })
+
   common_patches = [
     local.install_patch,
     local.resolver_patch,
     local.hostname_delete_patch,
+    local.kubelet_node_ip_patch,
   ]
 
   controlplane_patches = [
     local.flannel_delete_patch,
     local.vip_patch,
+    local.etcd_subnet_patch,
   ]
 
   # Node-spezifisch: statische IP bleibt v1alpha1 (interfaces/routes werden
