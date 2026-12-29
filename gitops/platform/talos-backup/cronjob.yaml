@@ -1,0 +1,75 @@
+# etcd-Backup (Cluster-State): siderolabs/talos-backup als CronJob.
+#
+# Was: etcd-Snapshot ueber die Talos-API (Rolle os:etcd:backup) -> zstd ->
+# age-verschluesselt -> S3. Alle 6h (Snapshots sind klein; etcd haelt nur
+# Cluster-Objekte – die App-Daten sichert Backrest auf dem Host, siehe
+# docs/gitops/backup.md). Der GitOps-Teil des Clusters ist ohnehin im Git-Repo
+# – etcd-Snapshots decken Secrets/ConfigMaps ab, die nicht in Git liegen.
+#
+# Restore (Kurzform, Details im Runbook): neuesten Snapshot aus S3 ziehen ->
+#   age -d -i <key> <snap>.zst.age | zstd -d -> talosctl etcd restore
+#
+# Der Pod spricht NUR die Talos-API (per projiziertem talosconfig-Secret) und
+# S3 – keine Kubernetes-API-Rechte noetig (automountServiceAccountToken off).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: talos-backup
+  namespace: talos-backup
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          containers:
+            - name: talos-backup
+              # fix gepinnt (Bewusst-Update; v0.1.0 = erste stabile Version)
+              image: ghcr.io/siderolabs/talos-backup:v0.1.0
+              imagePullPolicy: IfNotPresent
+              workingDir: /tmp
+              command:
+                - /talos-backup
+              env:
+                # Statische Werte (keine Secrets):
+                - name: CLUSTER_NAME
+                  value: homelab
+                - name: S3_PREFIX
+                  value: etcd/homelab
+                - name: ENABLE_COMPRESSION
+                  value: "true"
+              # Provider-spezifische Werte aus dem SOPS-Secret:
+              envFrom:
+                - secretRef:
+                    name: talos-backup-s3
+              securityContext:
+                runAsUser: 1000
+                runAsGroup: 1000
+                runAsNonRoot: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - mountPath: /tmp
+                  name: tmp
+                - mountPath: /.talos
+                  name: talos
+                - mountPath: /var/run/secrets/talos.dev
+                  name: talos-secrets
+          volumes:
+            - emptyDir: {}
+              name: tmp
+            - emptyDir: {}
+              name: talos
+            - name: talos-secrets
+              secret:
+                # Wird vom Talos-SA-Controller zum ServiceAccount oben projiziert
+                secretName: talos-backup-secrets

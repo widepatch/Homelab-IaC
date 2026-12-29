@@ -1,6 +1,10 @@
 # Platform-Komponenten (Cluster-weite Basis-Services) – Reihenfolge = Patch-Reihenfolge:
 # cilium MUSS zuerst stehen (CNI; alles andere hängt am funktionierenden Pod-Netz).
+# Danach Storage (nfs-provisioner – default StorageClass) und etcd-Backup
+# (talos-backup). Gesamtarchitektur Backup: docs/gitops/backup.md
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - cilium
+  - nfs-subdir-external-provisioner
+  - talos-backup

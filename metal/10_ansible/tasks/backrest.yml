@@ -1,0 +1,77 @@
+---
+# tasks/backrest.yml – Backrest (Web-UI + Orchestrierung fuer restic) als
+# Docker-Container DIREKT auf dem PVE-Host. Architektur: docs/gitops/backup.md.
+#
+# Bewusst NICHT im Kubernetes-Cluster:
+#   1. Das Backup-Werkzeug muss das gesicherte System UEBERLEBEN – die
+#      Restore-UI braucht man genau dann, wenn der Cluster TOT ist.
+#   2. Alle Quellen und Ziele sind lokale Host-Pfade – kein NFS-Konstrukt
+#      zwischen restic und seinen Repos (Locking auf NFS vermeiden).
+#
+# Repos/Plaene werden bewusst in der WEB-UI gepflegt (nicht GitOps): Das ist
+# der Sinn eines Backup-Centers mit Listen – neue Platte oder neuer Provider =
+# Repo anlegen + Plan klonen, ganz ohne Rollout. Pfad-Sicht des Containers:
+#   Quelle (K8s-PVCs) : /userdata/appdata
+#   Ziel HDD (Kopie 2): /userdata/hdd/backrest/homelab
+#   Ziel S3  (Kopie 3): s3:<bucket>/backrest/appdata  (in der UI konfigurierbar)
+#
+# !! Backrests eigene Konfiguration (/var/lib/backrest/config) UNBEDINGT mit
+# in einen Backup-Plan aufnehmen; restic-Repo-Passwoerter + age-Keys OFFLINE
+# verwahren (Password-Manager + Ausdruck) – sonst ist das Backup im Ernstfall
+# wertlos. Siehe "Offline-Artefakte" in docs/gitops/backup.md.
+#
+# Docker aus dem Debian-Archiv (docker.io 26.x + docker-compose v2): kein
+# Drittanbieter-Repo auf dem Hypervisor – fuer einen Einzelcontainer reicht
+# das locker. Alternative bei Bedarf: Docker-Repo (docker-ce, aktueller).
+
+- name: Backup | Docker installieren (Debian-Archiv, docker.io + Compose v2)
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - docker-compose
+    state: present
+
+- name: Backup | docker-compose.yml ausrollen
+  ansible.builtin.copy:
+    dest: /opt/backrest/docker-compose.yml
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Verwaltet von Ansible (metal/10_ansible/tasks/backrest.yml) – nicht manuell aendern.
+      services:
+        backrest:
+          image: {{ backrest_image }}
+          container_name: backrest
+          restart: unless-stopped
+          # UI NUR auf die MGMT-IP binden (Host hat auch WAN – nie 0.0.0.0):
+          ports:
+            - "{{ backrest_ui_bind }}:9898:9898"
+          volumes:
+            # Backrest-Konfiguration, Operations-DB, restic-Binaries/-Cache:
+            - /var/lib/backrest/config:/config
+            - /var/lib/backrest/data:/data
+            - /var/lib/backrest/cache:/cache
+            # Quellen & Ziele (Pfad-Sicht des Containers unter /userdata):
+            - /local-zfs/appdata:/userdata/appdata   # Quelle: alle K8s-PVCs
+            - {{ hdd_mount }}:/userdata/hdd          # Ziel 1: restic-Repo auf der HDD
+          # Ohne Docker-Socket: Container-Backup-Plaene (Backrest >= 1.15)
+          # bleiben deaktiviert – die Quellen sind hier eh Host-Pfade.
+
+- name: Backup | Backrest-Stack starten (idempotent)
+  ansible.builtin.command:
+    argv:
+      - docker-compose
+      - -f
+      - /opt/backrest/docker-compose.yml
+      - up
+      - -d
+  register: backrest_compose
+  # "Container backrest  Running" = laeuft schon (unchanged); Started/Recreated = changed
+  changed_when: backrest_compose.stdout is not search('Running')
+
+- name: Backup | Hinweis
+  ansible.builtin.debug:
+    msg: >-
+      Backrest-UI: http://{{ backrest_ui_bind }}:9898 – Ersteinrichtung (User,
+      Repos, Plaene) siehe docs/gitops/backup.md (Sektion "Backrest einrichten").

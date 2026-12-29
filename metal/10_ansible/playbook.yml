@@ -11,11 +11,32 @@
 #   ansible-playbook playbook.yml
 #   ansible-playbook playbook.yml --tags pve
 #   ansible-playbook playbook.yml --tags nat
+#   ansible-playbook playbook.yml --tags storage   # ZFS-Dataset + NFS + HDD
+#   ansible-playbook playbook.yml --tags backup    # Backrest (Docker) auf dem Host
 # ============================================================================
 
 - name: Proxmox VE installieren
   hosts: pve
   gather_facts: false
+
+  vars:
+    # --- Storage & Backup (Host-Seite, siehe docs/gitops/backup.md) ----------
+    # Live-Daten (K8s-PVCs) als ZFS-Dataset auf dem Host (Pool "local-zfs" –
+    # ACHTUNG Single-Disk auf der 1-TB-Seagate, KEIN Mirror! Siehe zpool
+    # status; Ausfallsicherheit kommt aus der Backup-Kette), per NFS an beide
+    # Talos-Worker exportiert -> Pod-Failover zwischen Workern, Backrest sieht
+    # die Daten als normale Verzeichnisse. MUSS zur HelmRelease
+    # gitops/platform/nfs-subdir-external-provisioner/helmrelease.yaml passen.
+    appdata_zfs_dataset: local-zfs/appdata   # Dataset inkl. Pool; Mount: /local-zfs/appdata
+    appdata_quota: 50G                       # refquota haelt PVC-Wildwuchs hart rein
+    nfs_client_subnet: 10.0.10.0/24          # MGMT-Netz der Talos-Nodes
+    # Backup-HDD (Kopie 2): Hitachi 1 TB, ext4, Label "backup-hdd" – wiped +
+    # formatiert am 2026-12-29. nofail in tasks/backup-storage.yml.
+    hdd_uuid: "5849f531-71a1-4adf-959a-edca247e11e9"
+    hdd_mount: /mnt/hdd
+    # Backrest (fix gepinnt – Bewusst-Update wie bei den Tofu-Pins):
+    backrest_image: garethgeorge/backrest:v1.15.1
+    backrest_ui_bind: 10.0.10.1              # UI NUR auf MGMT-IP (nie 0.0.0.0, Host hat WAN)
 
   handlers:
     - name: NAT | systemd-Unit aktivieren
@@ -24,6 +45,10 @@
         daemon_reload: true
         enabled: true
         state: started
+
+    - name: NFS | Exporte neu laden
+      ansible.builtin.command: exportfs -ra
+      changed_when: false
 
   tasks:
     # Zuerst das WAN hochziehen – ohne Internet kann weder der PVE-Keyring
@@ -39,3 +64,11 @@
     - name: PVE | Installation
       ansible.builtin.import_tasks: tasks/proxmox.yml
       tags: [pve]
+
+    - name: Storage | ZFS-Dataset + NFS-Export + Backup-HDD (Backup-Basis)
+      ansible.builtin.import_tasks: tasks/backup-storage.yml
+      tags: [storage]
+
+    - name: Backup | Backrest (restic-Web-UI) als Docker-Container auf dem Host
+      ansible.builtin.import_tasks: tasks/backrest.yml
+      tags: [backup]

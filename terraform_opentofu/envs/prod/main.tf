@@ -175,6 +175,29 @@ locals {
     }
   })
 
+  ###############################################################################
+  # Talos-API-Zugang fuer Pods (2026-12-29, Backup-Setup): Der talos-backup-
+  # CronJob (gitops/platform/talos-backup) zieht etcd-Snapshots UEBER die
+  # Talos-API (Rolle os:etcd:backup) und pusht sie age-verschluesselt nach S3.
+  # Dafuer muss der Apiserver-Proxy auf den ControlPlane-Nodes den Zugriff aus
+  # genau dem Namespace "talos-backup" mit genau dieser Rolle erlauben
+  # (Default: kubernetesTalosAPIAccess DEAKTIVIERT -> ohne Patch 403 auf der
+  # Talos-API). machine.features bleibt im v1.14-Contract v1alpha1-patchbar
+  # (kein ersetzendes Dokument). Rollout per tofu apply – wird ohne Reboot
+  # uebernommen; falls der Filter wider Erwarten traege ist: Node-Reboot.
+  ###############################################################################
+  talos_api_access_patch = yamlencode({
+    machine = {
+      features = {
+        kubernetesTalosAPIAccess = {
+          enabled                     = true
+          allowedRoles               = ["os:etcd:backup"]
+          allowedKubernetesNamespaces = ["talos-backup"]
+        }
+      }
+    }
+  })
+
   # kubelet-Node-IP pinnen (gleiche Wurzel wie etcd_subnet_patch): Die CP-Nodes
   # hatten die Cilium-Pod-IPs als InternalIP registriert (kubectl get nodes).
   # KubeNodeConfig (Dokument seit v1.14; das Provider-Default-Dokument ist leer)
@@ -200,6 +223,7 @@ locals {
     local.flannel_delete_patch,
     local.vip_patch,
     local.etcd_subnet_patch,
+    local.talos_api_access_patch,
   ]
 
   # Node-spezifisch: statische IP bleibt v1alpha1 (interfaces/routes werden

@@ -73,6 +73,7 @@ nav:
       - Überblick (Flux): gitops/index.md
       - Platform-Komponenten: gitops/platform.md
       - Apps & Overlays: gitops/apps.md
+      - Backup & Restore (3-2-1): gitops/backup.md
   - Runbooks:
       - Übersicht: runbooks/index.md
       - PVE-Host: runbooks/pve-host.md
