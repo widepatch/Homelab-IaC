@@ -17,6 +17,14 @@
   hosts: pve
   gather_facts: false
 
+  handlers:
+    - name: NAT | systemd-Unit aktivieren
+      ansible.builtin.systemd:
+        name: homelab-nat-forwarding.service
+        daemon_reload: true
+        enabled: true
+        state: started
+
   tasks:
     # Zuerst das WAN hochziehen – ohne Internet kann weder der PVE-Keyring
     # noch iptables-persistent geladen werden.
