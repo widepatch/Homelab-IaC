@@ -1,0 +1,56 @@
+# NFS-Storage fuer App-Daten (PVCs) – bewusst GANZ EINFACH gehalten.
+#
+# Live-Daten liegen als ZFS-Dataset local-zfs/appdata AUF DEM PVE-Host (im
+# Single-Disk-Pool local-zfs – KEIN Mirror, Ausfallsicherheit kommt aus der
+# Backup-Kette) und werden per NFS exportiert (metal/10_ansible/tasks/
+# backup-storage.yml). Dieser Provisioner macht daraus dynamische PVCs:
+# jede PVC = ein Unterordner auf dem Share. Damit:
+#   - Pods koennen auf JEDEM Worker laufen (RWX) -> Failover ohne Daten-Bezug
+#     auf eine bestimmte Node (Deployment/ReplicaSet reicht als Failover),
+#   - Backrest (auf dem Host, siehe metal/10_ansible/tasks/backrest.yml) sieht
+#     die PVC-Daten als ganz normale Verzeichnisse -> simples File-Backup,
+#   - kein Storage-Cluster (Longhorn/Ceph) noetig – der Host ist eh SPOF
+#     (alles in einer Kiste), Replikation im Cluster kaufte nichts.
+# Grenzen (gewollt, KISS): keine Quota-Durchsetzung, keine Snapshots, kein
+# Resize. Ausfallsicherheit kommt aus der Backup-Kette (HDD + S3), nicht aus
+# Replikation. NFS-Client (v4.2) steckt nativ im Talos-Kernel – keine Extras.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: nfs-provisioner
+  namespace: nfs-provisioner
+spec:
+  interval: 10m
+  chart:
+    spec:
+      # Chart-Version fix gepinnt (Bewusst-Update wie bei den Tofu-Pins).
+      chart: nfs-subdir-external-provisioner
+      version: 4.0.18
+      sourceRef:
+        kind: HelmRepository
+        name: nfs-subdir-external-provisioner
+        namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+    cleanupOnFail: true
+  driftDetection:
+    mode: enabled
+  values:
+    nfs:
+      # PVE-Host = NFS-Server. Der Export wird per Ansible eingerichtet –
+      # Server/Pfad MUSS zum Export in /etc/exports.d/ passen.
+      server: 10.0.10.1
+      path: /local-zfs/appdata
+    storageClass:
+      create: true
+      # Default-StorageClass: Apps ohne explizite storageClassName landen hier.
+      defaultClass: true
+      name: nfs-client
+      # PVC loeschen -> Ordner wird als "archived-<pv-name>" BEHALTEN (nicht
+      # hart geloescht). Aufraeumen per Backrest-Retention oder manuell.
+      reclaimPolicy: Delete
+      archiveOnDelete: true

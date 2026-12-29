@@ -1,0 +1,8 @@
+# Namespace fuer den etcd-Backup-CronJob. WICHTIG: Der Name MUSS zur
+# allowedKubernetesNamespaces-Liste des kubernetesTalosAPIAccess-Patches in
+# der Tofu-Machine-Config passen (terraform_opentofu/envs/prod/main.tf ->
+# controlplane_patches).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: talos-backup

@@ -1,1 +1,0 @@
-../../../../terraform_opentofu/envs/prod/README.md

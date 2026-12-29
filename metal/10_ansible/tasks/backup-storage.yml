@@ -1,0 +1,92 @@
+---
+# tasks/backup-storage.yml – App-Storage (ZFS-Dataset) + NFS-Export + Backup-
+# HDD: die Host-Seite des Backup-Stacks (Architektur: docs/gitops/backup.md).
+#
+# Live-Daten der Kubernetes-PVCs liegen als ZFS-Dataset auf dem PVE-Host (im
+# Pool local-zfs – Single-Disk auf der 1-TB-Seagate, KEIN Mirror; siehe
+# zpool status) und werden per NFS an BEIDE Talos-Worker exportiert:
+#   - Pods failovern zwischen den Workern (RWX – Deployment reicht als HA),
+#   - Backrest (tasks/backrest.yml) sieht die PVC-Daten als normale Pfade.
+# Der Export MUSS zu gitops/platform/nfs-subdir-external-provisioner/
+# helmrelease.yaml passen (nfs.server + nfs.path).
+
+- name: Storage | Pruefen, ob das ZFS-Dataset bereits existiert
+  ansible.builtin.command: zfs list -H -o name {{ appdata_zfs_dataset }}
+  register: zfs_dataset_check
+  changed_when: false
+  failed_when: false
+
+- name: Storage | ZFS-Dataset appdata anlegen (refquota begrenzt hart)
+  # refquota (nicht quota!) zaehlt nur referenzierte Daten – verhindert, dass
+  # PVC-Wildwuchs dem PVE-Pool (VM-Disks!) den Platz wegisst. Groesse in
+  # playbook.yml (appdata_quota).
+  ansible.builtin.command: zfs create -o refquota={{ appdata_quota }} {{ appdata_zfs_dataset }}
+  when: zfs_dataset_check.rc != 0
+
+- name: Storage | NFS-Server-Paket installieren
+  ansible.builtin.apt:
+    name: nfs-kernel-server
+    state: present
+
+- name: Storage | Export-Verzeichnis /etc/exports.d anlegen
+  # Legt das Debian-Paket nicht selbst an; exportfs liest /etc/exports.d/*.exports.
+  ansible.builtin.file:
+    path: /etc/exports.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Storage | NFS-Export fuer die Talos-Cluster-PVCs einrichten
+  # no_root_squash: Pods (z. B. der Provisioner) legen Ordner als root an;
+  # auf dem nicht ins WAN gerouteten MGMT-VLAN eines Single-Host-Homelabs
+  # vertretbar (KISS). NFSv4 braucht kein rpc.statd – der Talos-Kernel
+  # spricht v4.2 nativ (keine Extensions noetig).
+  ansible.builtin.copy:
+    dest: /etc/exports.d/appdata.exports
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Kubernetes-PVCs (nfs-subdir-external-provisioner via Flux) – Ansible-verwaltet
+      /{{ appdata_zfs_dataset }} {{ nfs_client_subnet }}(rw,sync,no_subtree_check,no_root_squash)
+  notify: NFS | Exporte neu laden
+
+- name: Storage | Backup-HDD einbinden (ext4 per UUID, fstab)
+  # HDD EINMALIG formatieren (VERNICHTET alles auf der Platte):
+  #   mkfs.ext4 /dev/disk/by-id/<hdd>
+  # UUID danach in playbook.yml (hdd_uuid) eintragen – lsblk -f zeigt sie.
+  # nofail + kurzer Timeout: Boot/Backups haengen nicht, wenn die Platte
+  # (mal) abgezogen ist. Leerer Wert = Schritt wird uebersprungen.
+  # Hinweis LUKS: Soll die HDD je das Haus verlassen, vorher per cryptsetup
+  # luksFormat verschluesseln (Keyfile auf dem selbst LUKS-verschluesselten
+  # OS-Spiegel -> Auto-Unlock beim Boot via /etc/crypttab).
+  ansible.builtin.mount:
+    path: "{{ hdd_mount }}"
+    src: "UUID={{ hdd_uuid }}"
+    fstype: ext4
+    opts: defaults,nofail,x-systemd.device-timeout=10s
+    state: mounted
+  when: hdd_uuid | length > 0
+
+- name: Storage | Backrest-Verzeichnisse anlegen (OS-Spiegel)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - /var/lib/backrest/config   # Backrest-Konfiguration (config.json) – mitbackupen!
+    - /var/lib/backrest/data     # restic-Binaries (laedt/pflegt Backrest selbst)
+    - /var/lib/backrest/cache    # restic-Index-Cache
+    - /opt/backrest              # docker-compose.yml (tasks/backrest.yml)
+
+- name: Storage | restic-Repo-Ordner auf der Backup-HDD anlegen
+  ansible.builtin.file:
+    path: "{{ hdd_mount }}/backrest/homelab"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: hdd_uuid | length > 0

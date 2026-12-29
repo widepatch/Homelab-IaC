@@ -1,0 +1,5 @@
+# Namespace fuer den NFS-Provisioner (Release-Namespace des Helm-Charts).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nfs-provisioner

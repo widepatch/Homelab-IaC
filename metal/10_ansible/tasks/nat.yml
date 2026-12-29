@@ -57,6 +57,40 @@
     state: present
   tags: [nat]
 
+# systemd-sysctl läuft BEVOR ifupdown2/PVE die Bridges anlegt -> die explizite
+# Zeile "net.ipv4.conf.vmbr0_WAN.forwarding" schlägt beim Boot mit ENOENT fehl
+# (Journal: "Couldn't write ... No such file or directory, ignoring") und
+# vmbr0_WAN erbt conf.default.forwarding NICHT (mgmt schon, vmbr0_WAN nicht –
+# vermutlich wegen udev-Rename-Race beim Bridge-Aufbau). Folge (2026-12-29,
+# "Talos-Cluster tot nach Proxmox-Reboot"): Forwarding auf vmbr0_WAN = 0 ->
+# SYN-ACK des MASQUERADE-Traffic gedroppt -> Nodes ohne Internet -> kein
+# NTP/Time-Sync -> etcd/kubelet/trustd warten ewig. Docker-Unit setzt den
+# Wert NACH network-online.target (Bridge existiert dann garantiert).
+- name: NAT | systemd-Unit vmbr0_WAN-Forwarding (nach network-online)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/homelab-nat-forwarding.service
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=NAT: vmbr0_WAN-Forwarding nach Netzwerk-Setup (MGMT-NAT)
+      Documentation=file:/etc/sysctl.d/99-homelab-nat.conf
+      # network-online.target ist erreicht, nachdem ifupdown2 die Bridges
+      # angelegt hat -> /proc/sys/net/ipv4/conf/vmbr0_WAN existiert.
+      After=network-online.target
+      Wants=network-online.target
+
+      [Service]
+      Type=oneshot
+      ExecStart=/sbin/sysctl -w net.ipv4.conf.vmbr0_WAN.forwarding=1
+      RemainAfterExit=yes
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: NAT | systemd-Unit aktivieren
+  tags: [nat]
+
 - name: NAT | Regelsatz deployen (/etc/iptables/rules.v4)
   ansible.builtin.copy:
     dest: /etc/iptables/rules.v4

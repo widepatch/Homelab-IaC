@@ -1,8 +1,5 @@
----
-title: Gitops
-description: Documentation for gitops
----
+# GitOps (FluxCD)
 
-# Gitops
+Cluster-Bootstrap, Platform-Komponenten und Workloads via Flux.
 
-<!-- TODO: Describe scope, conventions, and operational notes for gitops. -->
+→ **Doku:** [docs/gitops/](../docs/gitops/index.md)
