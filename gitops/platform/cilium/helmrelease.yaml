@@ -55,3 +55,16 @@ spec:
           - NET_ADMIN
           - SYS_ADMIN
           - SYS_RESOURCE
+    # --- IPAM: Pod-CIDR explizit, KEIN Cilium-Default 10.0.0.0/8 -------------
+    # (2026-12-29) Der Default überlappt mit dem MGMT-Netz der Nodes
+    # (10.0.10.0/24). Konsequenz damals: Talos wählte die cilium_host-Pod-IP
+    # als "first routable address" -> etcd-Member-URLs + kubelet-InternalIP
+    # zeigten auf Pod-IPs -> Kaltstart-Deadlock nach Proxmox-Reboot (etcd
+    # brauchte das Cilium-Overlay, Cilium den Apiserver, Apiserver das
+    # etcd-Quorum). Gegenmaßnahmen im Talos-Config (tofu):
+    # cluster.etcd.advertisedSubnets + KubeNodeConfig.nodeIP.validSubnets auf
+    # 10.0.10.0/24 gepinnt – und hier der Pod-CIDR auf einen freien,
+    # nicht-overlappenden Bereich (Service-CIDR ist 10.96.0.0/12).
+    ipam:
+      operator:
+        clusterPoolDefaultPodCIDR: 10.42.0.0/16
